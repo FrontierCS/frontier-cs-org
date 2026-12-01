@@ -13,6 +13,7 @@ authors:
     url: "https://github.com/polyominal"
   - name: Haotian Xie
     url: "https://github.com/HotineXie"
+  - nameL Hanchen Li
   - name: on behalf of FrontierCS 2 Team
 
 toc:
@@ -30,17 +31,17 @@ _styles: >
   @media (max-width: 560px) { d-article .cs-chart svg.wide { display: none; } d-article .cs-chart svg.narrow { display: block; } }
 ---
 
-FrontierCS 2 is our benchmark of research tasks for coding agents. A run of one task is not one container. An agent works in a sandbox for up to five hours, asks judges for scores, and borrows machines. [Pumpkin](https://github.com/FrontierCS/Pumpkin) is the runner we wrote to orchestrate that, and every FrontierCS 2 task now runs on it.
+FrontierCS 2 is our benchmark of research tasks for coding agents. The format of the benchmark is much more complex than previous ones. A run of one task does not only use one container but multiple. An agent works in a sandbox for up to five hours, asks judges for scores, and borrows machines for resources. This complex nature makes reusing existing orchestration layer difficult, and [Pumpkin](https://github.com/FrontierCS/Pumpkin) is the new abstraction we wrote to orchestrate this.
 
-This post shows how a task describes such a run and how Pumpkin carries it out. Then it turns to cheating. A runner can keep an agent off the network by itself. To catch an agent that fakes its result, it has to work together with the task's judge, and we show how the work divides.
+This post first shows how a task describes such a run and how Pumpkin carries it out. Then it turns to how we prevent reward hacking in the system. Moreover, the pumpkin runner can carry out isolation (ex. network) for multiple sandboxes. 
 
 ## What a run asks for
 
-A FrontierCS 2 task starts from a published paper and its code. The agent gets the code and five hours, and it has to beat the authors' own result, which we call the human reference.
+A FrontierCS 2 task starts from a published paper and its code. The agent gets the code and five hours, and it has to beat the authors' own result, which we use as the human reference.
 
-While it works, the agent can send in a candidate and get a score back, measured on a development set of workloads. Our task files call this a train call, and each task allows between 3 and 100 of them. When the agent is done, its last submission is scored once more, on workloads it has never seen. The program that does the scoring is the judge.
+While the agent is running, it  can send in a candidate solution and get a score back, measured on a development set of workloads. Our task files call this a train call, and each task allows between 3 and 100 of them. When the agent is done, its last submission is scored once more, on workloads it has never seen. The program that does the scoring is the judge.
 
-Some steps need hardware that a sandbox does not have. For those, the agent or the judge can borrow a separate machine for a limited time. Usually it is a machine with a GPU. Sometimes it is just one with more CPUs and memory.
+Some steps need resources that the original agent sandbox does not have. For those, the agent or the judge can borrow a separate machine for a limited time. Usually it is a machine with a GPU. Sometimes it is just one with much more CPUs and memory (ex. for database tasks).
 
 So an agent can ask for three things while it works: a score, a machine, and an answer from its model. In our previous infrastructure each went through a different mechanism: scores through a submission command, machines over SSH, and model requests through a gateway with its own hooks. To write a task, or to work out why a run went wrong, you had to know all three. We wanted all three to go through one place that checks them.
 
@@ -84,7 +85,7 @@ To lease is to borrow, and each lease gets a fresh machine. Each time the agent 
 
 So a task lists every sandbox a run may create, and every request one sandbox may make of another, with a limit on each.
 
-A sandbox has no other way to reach another sandbox. On Docker it has only a loopback interface, and on EC2 it can reach only the address and port of Pumpkin's driver, the box in the middle of the figure. Our sandboxes on [Modal](https://modal.com/), which we use for GPU machines, can still send DNS queries. We have not closed that yet.
+A sandbox has no other way to reach another sandbox. On Docker it has only a loopback interface, and on EC2 it can reach only the address and port of Pumpkin's driver, the box in the middle of the figure. Our sandboxes on [Modal](https://modal.com/), which we use for GPU machines, can still send DNS queries.
 
 The file is written in [Starlark](https://starlark-lang.org/), a configuration language that build systems such as Bazel use. We picked it for the reason they do. Evaluating a file has no side effects: it reads only the task's sources, its arguments, and Pumpkin's own library. So Pumpkin can evaluate a task, and refuse a broken one, before it builds an image or reserves a machine.
 
@@ -141,17 +142,15 @@ ssh_session_budgets = { agent = 32, verifier_train = 36, verifier_eval = 12 }
 
 Someone had to work out that one scoring takes 12 sessions, and that the three budgets add up to 80. Another line gave the judges 12,000 seconds of GPU time, and its comment showed the arithmetic: two machines, times 1,500 seconds, times four scorings.
 
-The new file has none of this arithmetic. The task sets how many machines a sandbox may hold at once and how long each may last. A judge gets those limits afresh every time it is called, so nobody has to multiply by the number of calls. The driver does the counting, and it refuses the request that would go over a limit.
+The new file removes this complexity and makes it intuitive to set constraints. The file describes the constraints in the task. For example, it sets how many machines a sandbox may hold at once and how long each may last. A judge gets those limits afresh every time it is called, so nobody has to multiply by the number of calls. The driver does the counting, and it refuses the request that would go over a limit.
 
-The move also changed one image. RAGEN's judge for train calls used to carry some of the data for the final scoring. In Pumpkin the train judge and the final judge are built from separate images, so we left that data out of the train judge's image. We did the same in most of our tasks.
-
-Otherwise the move was mostly an occasion to read each judge and each image again. In some tasks we replaced the judge's scoring code, so that the score no longer depends on what the submitted code prints or leaves behind. That is work on the judge, and we would have had to do it on any runner.
+The move also changed one image. RAGEN's judge for train calls used to carry some of the data for the final scoring. In Pumpkin the train judge and the final judge are built from separate images, so we left that data out of the train judge's image. We did the same in most of our tasks. Otherwise the move was mostly an occasion to read each judge and each image again. In some tasks, we replaced the judge's scoring code, so that the score no longer depends on what the submitted code prints or leaves behind. 
 
 ## Three cheats, and who can stop them
 
-We have [described]({{ '/blog/frontiercs-2-update/' | relative_url }}) three ways an agent got a good score without solving its task. We fixed each one at the time, before any task moved to Pumpkin. For each fix, we then asked whether the runner could enforce it, so that the next person who writes a task does not have to remember it.
+We have [described]({{ '/blog/frontiercs-2-update/' | relative_url }}) three ways an agent got a good score without solving its task before. We fixed each one at the time, before any task moved to Pumpkin. For each fix, we then asked whether the runner could enforce it, so that the next person who writes a task does not have to remember it.
 
-**The network.** One agent ran `git clone` on the repository of the paper its task came from. Internet access was turned off for that run, but a leftover network rule let HTTPS through anyway.
+**Hack over network.** One agent ran `git clone` on the repository of the paper its task came from. Internet access was turned off for that run, but a leftover network rule let HTTPS through anyway.
 
 Pumpkin has no switch for internet access. The only thing a task can let a running sandbox reach is a list of models:
 
@@ -161,7 +160,7 @@ Pumpkin has no switch for internet access. The only thing a task can let a runni
 
 The agent sends its model requests to a local address, and it has no API key. The driver checks that the model is on the list, adds the key, and forwards the request. It also records the request and counts what it cost. Some model APIs can run tools such as web search on the provider's servers, so the driver refuses requests that turn them on.
 
-So the runner can enforce this rule by itself. It cannot do anything about what the model already knows. If the model has seen the paper's code, no network rule takes that away.
+So the runner can enforce this rule by itself. However, it cannot do anything about what the model already knows. An example would be that if the model has seen the paper's code during pretraining, no network rule takes that away.
 
 **Leftover state.** [SCOPE]({{ '/task/#scope' | relative_url }}) is a task that scores speed. Its judge runs the submitted program five times and takes the median time. One agent saved its answers in a folder that survived from one run to the next, so the first run did the work and the other four read the saved answers.
 
