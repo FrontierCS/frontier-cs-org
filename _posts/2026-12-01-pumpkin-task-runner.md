@@ -89,7 +89,7 @@ A sandbox has no other way to reach another sandbox. On Docker it has only a loo
 
 The file is written in [Starlark](https://starlark-lang.org/), a configuration language that build systems such as Bazel use. We picked it for the reason they do. Evaluating a file has no side effects: it reads only the task's sources, its arguments, and Pumpkin's own library. So Pumpkin can evaluate a task, and refuse a broken one, before it builds an image or reserves a machine.
 
-Our tasks have one agent each. A task may list several, and Pumpkin's repository has [an example](https://github.com/FrontierCS/Pumpkin/tree/0c9451021893ce7440285ac7cff1cde440160656/examples/team) with two that exchange messages through a third sandbox.
+Our tasks in Frontier CS 2 currently only test single agent setting. A task has a potential to list several agents, and Pumpkin's repository has [an example](https://github.com/FrontierCS/Pumpkin/tree/0c9451021893ce7440285ac7cff1cde440160656/examples/team) with two that exchange messages through a third sandbox.
 
 ## The driver
 
