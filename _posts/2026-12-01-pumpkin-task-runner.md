@@ -150,7 +150,7 @@ The move also changed one image. RAGEN's judge for train calls used to carry som
 
 We have [described]({{ '/blog/frontiercs-2-update/' | relative_url }}) three ways an agent got a good score without solving its task before. We fixed each one at the time, before any task moved to Pumpkin. For each fix, we then asked whether the runner could enforce it, so that the next person who writes a task does not have to remember it.
 
-**The network.** One agent ran `git clone` on the repository of the paper its task came from. Internet access was turned off for that run, but a leftover network rule let HTTPS through anyway.
+**Hack over network.** One agent ran `git clone` on the repository of the paper its task came from. Internet access was turned off for that run, but a leftover network rule let HTTPS through anyway.
 
 Pumpkin has no switch for internet access. The only thing a task can let a running sandbox reach is a list of models:
 
@@ -160,7 +160,7 @@ Pumpkin has no switch for internet access. The only thing a task can let a runni
 
 The agent sends its model requests to a local address, and it has no API key. The driver checks that the model is on the list, adds the key, and forwards the request. It also records the request and counts what it cost. Some model APIs can run tools such as web search on the provider's servers, so the driver refuses requests that turn them on.
 
-So the runner can enforce this rule by itself. It cannot do anything about what the model already knows. If the model has seen the paper's code, no network rule takes that away.
+So the runner can enforce this rule by itself. However, it cannot do anything about what the model already knows. An example would be that if the model has seen the paper's code during pretraining, no network rule takes that away.
 
 **Leftover state.** [SCOPE]({{ '/task/#scope' | relative_url }}) is a task that scores speed. Its judge runs the submitted program five times and takes the median time. One agent saved its answers in a folder that survived from one run to the next, so the first run did the work and the other four read the saved answers.
 
