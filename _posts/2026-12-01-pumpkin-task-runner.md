@@ -13,7 +13,7 @@ authors:
     url: "https://github.com/polyominal"
   - name: Haotian Xie
     url: "https://github.com/HotineXie"
-  - nameL Hanchen Li
+  - name: Hanchen Li
   - name: on behalf of FrontierCS 2 Team
 
 toc:
@@ -89,7 +89,7 @@ A sandbox has no other way to reach another sandbox. On Docker it has only a loo
 
 The file is written in [Starlark](https://starlark-lang.org/), a configuration language that build systems such as Bazel use. We picked it for the reason they do. Evaluating a file has no side effects: it reads only the task's sources, its arguments, and Pumpkin's own library. So Pumpkin can evaluate a task, and refuse a broken one, before it builds an image or reserves a machine.
 
-Our tasks have one agent each. A task may list several, and Pumpkin's repository has [an example](https://github.com/FrontierCS/Pumpkin/tree/0c9451021893ce7440285ac7cff1cde440160656/examples/team) with two that exchange messages through a third sandbox.
+Our tasks in Frontier CS 2 currently only test single agent setting. A task has a potential to list several agents, and Pumpkin's repository has [an example](https://github.com/FrontierCS/Pumpkin/tree/0c9451021893ce7440285ac7cff1cde440160656/examples/team) with two that exchange messages through a third sandbox.
 
 ## The driver
 
@@ -140,11 +140,11 @@ max_ssh_sessions = 80
 ssh_session_budgets = { agent = 32, verifier_train = 36, verifier_eval = 12 }
 ```
 
-Someone had to work out that one scoring takes 12 sessions, and that the three budgets add up to 80. Another line gave the judges 12,000 seconds of GPU time, and its comment showed the arithmetic: two machines, times 1,500 seconds, times four scorings.
+Previously, someone (or some agent) had to work out that one scoring takes 12 sessions, and that the three budgets add up to 80. Another line gave the judges 12,000 seconds of GPU time, and its comment showed the arithmetic: two machines, times 1,500 seconds, times four scorings. This increased the complexity in the original implementation.
 
 The new file removes this complexity and makes it intuitive to set constraints. The file describes the constraints in the task. For example, it sets how many machines a sandbox may hold at once and how long each may last. A judge gets those limits afresh every time it is called, so nobody has to multiply by the number of calls. The driver does the counting, and it refuses the request that would go over a limit.
 
-The move also changed one image. RAGEN's judge for train calls used to carry some of the data for the final scoring. In Pumpkin the train judge and the final judge are built from separate images, so we left that data out of the train judge's image. We did the same in most of our tasks. Otherwise the move was mostly an occasion to read each judge and each image again. In some tasks, we replaced the judge's scoring code, so that the score no longer depends on what the submitted code prints or leaves behind. 
+Migrating to Pumpkin also cleaned up how we build our judge images. Previously, RAGEN's train judge image included some of the data used for final scoring. Because Pumpkin builds the train judge and the final judge from separate images, we left that data out of the train judge image, and we did the same across most of our tasks. Beyond that, migrating each task gave us a chance to review every judge and image. In some tasks, we also rewrote the judge's scoring code so that the score no longer depends on what the submitted code prints or leaves behind.
 
 ## Three cheats, and who can stop them
 
