@@ -144,7 +144,7 @@ Previously, someone (or some agent) had to work out that one scoring takes 12 se
 
 The new file removes this complexity and makes it intuitive to set constraints. The file describes the constraints in the task. For example, it sets how many machines a sandbox may hold at once and how long each may last. A judge gets those limits afresh every time it is called, so nobody has to multiply by the number of calls. The driver does the counting, and it refuses the request that would go over a limit.
 
-The move also changed one image. RAGEN's judge for train calls used to carry some of the data for the final scoring. In Pumpkin the train judge and the final judge are built from separate images, so we left that data out of the train judge's image. We did the same in most of our tasks. Otherwise the move was mostly an occasion to read each judge and each image again. In some tasks, we replaced the judge's scoring code, so that the score no longer depends on what the submitted code prints or leaves behind. 
+Migrating to Pumpkin also cleaned up how we build our judge images. Previously, RAGEN's train judge image included some of the data used for final scoring. Because Pumpkin builds the train judge and the final judge from separate images, we left that data out of the train judge image, and we did the same across most of our tasks. Beyond that, migrating each task gave us a chance to review every judge and image. In some tasks, we also rewrote the judge's scoring code so that the score no longer depends on what the submitted code prints or leaves behind.
 
 ## Three cheats, and who can stop them
 
