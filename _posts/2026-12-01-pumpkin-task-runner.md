@@ -140,7 +140,7 @@ max_ssh_sessions = 80
 ssh_session_budgets = { agent = 32, verifier_train = 36, verifier_eval = 12 }
 ```
 
-Someone had to work out that one scoring takes 12 sessions, and that the three budgets add up to 80. Another line gave the judges 12,000 seconds of GPU time, and its comment showed the arithmetic: two machines, times 1,500 seconds, times four scorings.
+Previously, someone (or some agent) had to work out that one scoring takes 12 sessions, and that the three budgets add up to 80. Another line gave the judges 12,000 seconds of GPU time, and its comment showed the arithmetic: two machines, times 1,500 seconds, times four scorings. This increased the complexity in the original implementation.
 
 The new file removes this complexity and makes it intuitive to set constraints. The file describes the constraints in the task. For example, it sets how many machines a sandbox may hold at once and how long each may last. A judge gets those limits afresh every time it is called, so nobody has to multiply by the number of calls. The driver does the counting, and it refuses the request that would go over a limit.
 
