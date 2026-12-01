@@ -13,6 +13,7 @@ authors:
     url: "https://github.com/polyominal"
   - name: Haotian Xie
     url: "https://github.com/HotineXie"
+  - nameL Hanchen Li
   - name: on behalf of FrontierCS 2 Team
 
 toc:
@@ -36,11 +37,11 @@ This post first shows how a task describes such a run and how Pumpkin carries it
 
 ## What a run asks for
 
-A FrontierCS 2 task starts from a published paper and its code. The agent gets the code and five hours, and it has to beat the authors' own result, which we call the human reference.
+A FrontierCS 2 task starts from a published paper and its code. The agent gets the code and five hours, and it has to beat the authors' own result, which we use as the human reference.
 
-While it works, the agent can send in a candidate and get a score back, measured on a development set of workloads. Our task files call this a train call, and each task allows between 3 and 100 of them. When the agent is done, its last submission is scored once more, on workloads it has never seen. The program that does the scoring is the judge.
+While the agent is running, it  can send in a candidate solution and get a score back, measured on a development set of workloads. Our task files call this a train call, and each task allows between 3 and 100 of them. When the agent is done, its last submission is scored once more, on workloads it has never seen. The program that does the scoring is the judge.
 
-Some steps need hardware that a sandbox does not have. For those, the agent or the judge can borrow a separate machine for a limited time. Usually it is a machine with a GPU. Sometimes it is just one with more CPUs and memory.
+Some steps need resources that the original agent sandbox does not have. For those, the agent or the judge can borrow a separate machine for a limited time. Usually it is a machine with a GPU. Sometimes it is just one with much more CPUs and memory (ex. for database tasks).
 
 So an agent can ask for three things while it works: a score, a machine, and an answer from its model. In our previous infrastructure each went through a different mechanism: scores through a submission command, machines over SSH, and model requests through a gateway with its own hooks. To write a task, or to work out why a run went wrong, you had to know all three. We wanted all three to go through one place that checks them.
 
@@ -141,15 +142,13 @@ ssh_session_budgets = { agent = 32, verifier_train = 36, verifier_eval = 12 }
 
 Someone had to work out that one scoring takes 12 sessions, and that the three budgets add up to 80. Another line gave the judges 12,000 seconds of GPU time, and its comment showed the arithmetic: two machines, times 1,500 seconds, times four scorings.
 
-The new file has none of this arithmetic. The task sets how many machines a sandbox may hold at once and how long each may last. A judge gets those limits afresh every time it is called, so nobody has to multiply by the number of calls. The driver does the counting, and it refuses the request that would go over a limit.
+The new file removes this complexity and makes it intuitive to set constraints. The file describes the constraints in the task. For example, it sets how many machines a sandbox may hold at once and how long each may last. A judge gets those limits afresh every time it is called, so nobody has to multiply by the number of calls. The driver does the counting, and it refuses the request that would go over a limit.
 
-The move also changed one image. RAGEN's judge for train calls used to carry some of the data for the final scoring. In Pumpkin the train judge and the final judge are built from separate images, so we left that data out of the train judge's image. We did the same in most of our tasks.
-
-Otherwise the move was mostly an occasion to read each judge and each image again. In some tasks we replaced the judge's scoring code, so that the score no longer depends on what the submitted code prints or leaves behind. That is work on the judge, and we would have had to do it on any runner.
+The move also changed one image. RAGEN's judge for train calls used to carry some of the data for the final scoring. In Pumpkin the train judge and the final judge are built from separate images, so we left that data out of the train judge's image. We did the same in most of our tasks. Otherwise the move was mostly an occasion to read each judge and each image again. In some tasks, we replaced the judge's scoring code, so that the score no longer depends on what the submitted code prints or leaves behind. 
 
 ## Three cheats, and who can stop them
 
-We have [described]({{ '/blog/frontiercs-2-update/' | relative_url }}) three ways an agent got a good score without solving its task. We fixed each one at the time, before any task moved to Pumpkin. For each fix, we then asked whether the runner could enforce it, so that the next person who writes a task does not have to remember it.
+We have [described]({{ '/blog/frontiercs-2-update/' | relative_url }}) three ways an agent got a good score without solving its task before. We fixed each one at the time, before any task moved to Pumpkin. For each fix, we then asked whether the runner could enforce it, so that the next person who writes a task does not have to remember it.
 
 **The network.** One agent ran `git clone` on the repository of the paper its task came from. Internet access was turned off for that run, but a leftover network rule let HTTPS through anyway.
 
