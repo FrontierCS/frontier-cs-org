@@ -13,7 +13,7 @@ authors:
     url: "https://github.com/polyominal"
   - name: Haotian Xie
     url: "https://github.com/HotineXie"
-  - nameL Hanchen Li
+  - name: Hanchen Li
   - name: on behalf of FrontierCS 2 Team
 
 toc:
