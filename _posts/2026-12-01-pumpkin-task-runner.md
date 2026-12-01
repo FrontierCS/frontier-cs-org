@@ -30,9 +30,9 @@ _styles: >
   @media (max-width: 560px) { d-article .cs-chart svg.wide { display: none; } d-article .cs-chart svg.narrow { display: block; } }
 ---
 
-FrontierCS 2 is our benchmark of research tasks for coding agents. A run of one task is not one container. An agent works in a sandbox for up to five hours, asks judges for scores, and borrows machines. [Pumpkin](https://github.com/FrontierCS/Pumpkin) is the runner we wrote to orchestrate that, and every FrontierCS 2 task now runs on it.
+FrontierCS 2 is our benchmark of research tasks for coding agents. The format of the benchmark is much more complex than previous ones. A run of one task does not only use one container but multiple. An agent works in a sandbox for up to five hours, asks judges for scores, and borrows machines for resources. This complex nature makes reusing existing orchestration layer difficult, and [Pumpkin](https://github.com/FrontierCS/Pumpkin) is the new abstraction we wrote to orchestrate this.
 
-This post shows how a task describes such a run and how Pumpkin carries it out. Then it turns to cheating. A runner can keep an agent off the network by itself. To catch an agent that fakes its result, it has to work together with the task's judge, and we show how the work divides.
+This post first shows how a task describes such a run and how Pumpkin carries it out. Then it turns to how we prevent reward hacking in the system. Moreover, the pumpkin runner can carry out isolation (ex. network) for multiple sandboxes. 
 
 ## What a run asks for
 
