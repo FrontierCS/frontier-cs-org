@@ -85,7 +85,7 @@ To lease is to borrow, and each lease gets a fresh machine. Each time the agent 
 
 So a task lists every sandbox a run may create, and every request one sandbox may make of another, with a limit on each.
 
-A sandbox has no other way to reach another sandbox. On Docker it has only a loopback interface, and on EC2 it can reach only the address and port of Pumpkin's driver, the box in the middle of the figure. Our sandboxes on [Modal](https://modal.com/), which we use for GPU machines, can still send DNS queries. We have not closed that yet.
+A sandbox has no other way to reach another sandbox. On Docker it has only a loopback interface, and on EC2 it can reach only the address and port of Pumpkin's driver, the box in the middle of the figure. Our sandboxes on [Modal](https://modal.com/), which we use for GPU machines, can still send DNS queries.
 
 The file is written in [Starlark](https://starlark-lang.org/), a configuration language that build systems such as Bazel use. We picked it for the reason they do. Evaluating a file has no side effects: it reads only the task's sources, its arguments, and Pumpkin's own library. So Pumpkin can evaluate a task, and refuse a broken one, before it builds an image or reserves a machine.
 
