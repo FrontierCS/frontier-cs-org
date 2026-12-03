@@ -242,7 +242,9 @@ WHY = {'run_01M5QR7T4M65RY0VAYMQDN6TP2': 'Out of memory (exit 137)',            
        # Gemini 4 Neon on Antigravity (Pumpkin records; the release's failure_reason)
        '20261120-194726-05b51bec': 'Agent time limit reached, no submission',
        '20261121-181947-d27ba7b5': 'Agent time limit reached, no submission',
-       '20261121-182116-61437baf': 'Agent time limit reached, no final'}
+       '20261121-182116-61437baf': 'Agent time limit reached, no final',
+       # MiniMax M4 (happy-llama; Pumpkin record; Claude Code's own log): the API answered 400 Bad Request after 39 minutes and Claude Code exited (exit 1)
+       '20261202-030014-4bb2012e': 'API error (400), harness exited, no submission'}
 # Runs the platform marks FAILED whose selected final was rejudged and accepted: they completed, so the site shows no failure
 # for them. Claude Opus 5.5's KV Cache Compaction (61.55; Qiuyang, 2026-10-20: "kebab上的opus kv compaction信息是否不对").
 COMPLETED = {'run_01M5BMPCS19PVWJRAGZSF9ED8P'}
