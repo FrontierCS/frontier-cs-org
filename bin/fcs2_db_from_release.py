@@ -132,7 +132,7 @@ for r in sorted((r for r in rel['runs'] if candidate(r) is not None), key=lambda
             db.execute('insert into score_points values (?,?,?,?,null)', (rid, 'final', score, sp['usd'] * 1e6))
         continue
     t = traj.get((MODEL[c][0], short(tname)))
-    if t is None: continue   # a hidden model's run, or one of a model whose runs have no US$ (Happy Llama): no spend kept
+    if t is None: continue   # a hidden model's run, or one of a model whose runs have no US$ (MiniMax M4): no spend kept
     used.add((MODEL[c][0], short(tname)))
     assert round(score, 1) == t[2] and int(verdict == 'PASS') == t[3], f'{rid}: the release and TRAJ disagree'
     for n, (usd, dev) in enumerate(t[6]):

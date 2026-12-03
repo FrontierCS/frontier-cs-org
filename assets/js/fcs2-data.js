@@ -140,7 +140,7 @@ const MODELS = [
   {id:'minimax', name:'MiniMax-M3.1-Flash', short:'MiniMax-M3.1-Flash', h:'Claude Code', lab:'MiniMax'},
   {id:'sonnet55', name:'Claude Sonnet 5.5', short:'Sonnet 5.5', h:'Claude Code', lab:'Anthropic'},
   {id:'inkling', name:'Inkling 2 Small', short:'Inkling 2 Small', h:'Pi', lab:'Thinking Machines'},
-  {id:'happy-llama', name:'Happy Llama', short:'Happy Llama', h:'Claude Code', lab:''},
+  {id:'happy-llama', name:'MiniMax M4', short:'MiniMax M4', h:'Claude Code', lab:'MiniMax'},
   {id:'step', name:'Step 5 Preview', short:'Step 5 Preview', h:'Step Code', lab:'StepFun'},
 ];
 const UPDATED = 'December 2, 2026';
