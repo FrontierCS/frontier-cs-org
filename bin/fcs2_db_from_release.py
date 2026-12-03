@@ -66,10 +66,12 @@ RELEASE_ID = {'fable51': 'fable', 'carbon-g': 'carbon'}
 
 
 def candidate(r):
+    """The database name of a release model; None for a model the site does not carry (no MODEL entry: OpenCode · Nemotron 3
+    Ultra, and Inkling 2 Small on OpenCode and on Claude Code), whose runs enter nothing."""
     if r['candidate_name'] in MODEL: return r['candidate_name']
     names = [c for c, v in MODEL.items() if v[0] == RELEASE_ID.get(r['model_id'], r['model_id'])]
-    assert len(names) == 1, f'{r["model_id"]}: more than one database name {names}'
-    return names[0]
+    assert len(names) <= 1, f'{r["model_id"]}: more than one database name {names}'
+    return names[0] if names else None
 
 
 # The human reference's score where the release gives that of a later evaluation and the snapshot had the run's own: GLM
@@ -93,13 +95,16 @@ create table score_points(run_id text, submission_id text, score real, total_tok
 if SPEND: generated = rel['generated_at']   # records changed after REV: the snapshot is the release's
 db.execute('insert into release values (?)', (generated,))
 cands = [candidate(m | {'model_id': m['model_id']}) for m in rel['models']]   # the release lists the models in the evaluations' order
+off = sorted(m['candidate_name'] for m, c in zip(rel['models'], cands) if c is None)
+if off: print('left out, not on the site: ' + ', '.join(off))
+cands = [c for c in cands if c is not None]
 for n, c in enumerate(cands): db.execute('insert into candidates values (?,?,?)', (c, c, n))
 for n, (tid, name) in enumerate(sorted(set(tasks.values()), key=lambda kv: kv[1])): db.execute('insert into tasks values (?,?,?)', (tid, name, n))
 used = set()
 # FALLBACK (bin/fcs2_runs_from_db.py): such a cell holds the other candidate's run on the task, which its own record adds
 # (with its spend from --spend, as its candidate may be off the site); the replaced run enters nothing, and its spend row is not read
 fallback_run = {(c, k): next(x['run_id'] for x in rel['runs'] if candidate(x) == src and short(tasks[x['task']][1]) == k) for (c, k), src in FALLBACK.items() if c in cands}
-for r in sorted(rel['runs'], key=lambda r: (cands.index(candidate(r)), tasks[r['task']][1])):
+for r in sorted((r for r in rel['runs'] if candidate(r) is not None), key=lambda r: (cands.index(candidate(r)), tasks[r['task']][1])):
     c, (tid, tname), rid = candidate(r), tasks[r['task']], r['run_id']
     if (c, short(tname)) in fallback_run:
         db.execute('insert into cells values (?,?,?)', (fallback_run[(c, short(tname))], c, tid))
@@ -140,4 +145,4 @@ for r in sorted(rel['runs'], key=lambda r: (cands.index(candidate(r)), tasks[r['
 assert used == set(traj), f'TRAJ entries without a release run: {sorted(set(traj) - used)}'
 assert not SPEND, f'--spend rows without a release run: {sorted(SPEND)}'
 db.commit()
-print(f'{len(rel["runs"])} runs of {len(cands)} models on {len(set(tasks.values()))} tasks; generated {generated} -> {sys.argv[1]}')
+print(f'{sum(candidate(r) is not None for r in rel["runs"])} runs of {len(cands)} models on {len(set(tasks.values()))} tasks; generated {generated} -> {sys.argv[1]}')

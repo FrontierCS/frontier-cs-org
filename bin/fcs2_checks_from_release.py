@@ -36,7 +36,11 @@ hidden = {MODEL[c][0] for c in HIDDEN}
 key = {t['task']: short(t['display_name']) if t['display_name'] in TASK else short(BY_SHORT[t['site_task_name'] or alias[t['task']]][0])
        for t in new['tasks']}
 sig = lambda r: (r['run_id'], r['score'], r['verdict'], r.get('reference_score'), json.dumps(r.get('checks'), sort_keys=True))
-changed = {r['record_id'] for r in new['runs'] if r['record_id'] not in base or sig(r) != sig(base[r['record_id']])}
+# a release model the site does not carry (no MODEL entry: OpenCode · Nemotron 3 Ultra, and Inkling 2 Small on OpenCode and on
+# Claude Code) has no PASSBY entries, so its records count as unchanged
+known = {v[0] for v in MODEL.values()}
+changed = {r['record_id'] for r in new['runs'] if RELEASE_ID.get(r['model_id'], r['model_id']) in known
+           and (r['record_id'] not in base or sig(r) != sig(base[r['record_id']]))}
 
 path = ROOT / 'assets/js/fcs2-checks.js'
 js = path.read_text()
@@ -74,7 +78,7 @@ for task in sorted({r['task'] for r in new['runs'] if r['record_id'] in changed}
     k = key[task]
     labels = set().union(*[set(v) for v in list(PB.get(k, {}).values()) + list(HPB.get(k, {}).values())])
     for r in new['runs']:
-        if r['task'] != task or r['record_id'] in changed or r['verdict'] != 'PASS': continue
+        if r['task'] != task or r['record_id'] in changed or r['verdict'] != 'PASS' or mid(r) not in known: continue
         if (mid(r), k) in {(MODEL[c][0], kk) for c, kk in FALLBACK if c in MODEL}: continue   # the cell shows another run
         cur = table(r).get(k, {}).get(mid(r), {})
         add = sorted(labels - set(cur))
