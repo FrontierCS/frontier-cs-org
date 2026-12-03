@@ -259,6 +259,10 @@ MODEL = {
     # thinkingmachines/Inkling-2-Small through Tinker (reasoning effort xhigh, temperature 1.0) on the Pi agent harness; formal evaluation
     # eval_01M6QX7NYM8EBN1NW9JSTH94RR, round-6 task versions (2026-11-06). Its runs' US$ is the gateway's token counts at Tinker's prices.
     'pi · Inkling 2 Small': ('inkling', 'Inkling 2 Small', 'Inkling 2 Small', 'Pi', 'Thinking Machines'),
+    # happy-llama on Claude Code, run on Pumpkin (2026-12-01/02); shown as Happy Llama (owner, 2026-12-02: 「用happy llama作为model
+    # name」). Its lab is not known yet, so it has none (no logo). Its Pumpkin records price no model tokens (usage.unpriced_models),
+    # so its runs have no US$: no cost, no test-time scaling curve and no development points until a price is set.
+    'Claude Code · Happy Llama': ('happy-llama', 'Happy Llama', 'Happy Llama', 'Claude Code', ''),
     'Step Code - Step 5 Preview': ('step', 'Step 5 Preview', 'Step 5 Preview', 'Step Code', 'StepFun'),   # on StepFun's Step Code agent (Qiuyang, 2026-10-17)
 }
 
