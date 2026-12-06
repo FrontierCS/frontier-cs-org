@@ -263,6 +263,10 @@ MODEL = {
     # M4」; first shown as Happy Llama, 2026-12-02). Its Pumpkin records price no model tokens (usage.unpriced_models), so its runs
     # have no US$: no cost, no test-time scaling curve and no development points until a price is set.
     'Claude Code · Happy Llama': ('happy-llama', 'MiniMax M4', 'MiniMax M4', 'Claude Code', 'MiniMax'),
+    # step-5 (reasoning effort max) through StepFun's API on the Codex CLI, run on Pumpkin (2026-12-04/05); shown as Step 5, lab StepFun
+    # (owner). Its Pumpkin records price no model tokens (usage.unpriced_models), so its runs have no US$: no cost, no test-time
+    # scaling curve and no development points until a price is set, as MiniMax M4's.
+    'Codex · Step 5': ('step5', 'Step 5', 'Step 5', 'Codex CLI', 'StepFun'),
     'Step Code - Step 5 Preview': ('step', 'Step 5 Preview', 'Step 5 Preview', 'Step Code', 'StepFun'),   # on StepFun's Step Code agent (Qiuyang, 2026-10-17)
 }
 
