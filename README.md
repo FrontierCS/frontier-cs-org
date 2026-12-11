@@ -14,7 +14,6 @@ The source of [frontier-cs.org](https://frontier-cs.org), the website of the Fro
 | `/v1/` | `_pages/v1.md`, `assets/js/fcs1.js` | FrontierCS: leaderboard, example problems and questions |
 | `/blog/` | `_pages/blog.md`, `_posts/` | Blog list and posts |
 | `/paper/` | `_pages/projects.md` | Research: the team's papers and work built on FrontierCS |
-| `/workshop/` | `_pages/workshop.md` | The proposed ICLR 2027 workshop |
 | `/team/` | `_pages/team.md` | Publications, institutions, partners, sponsors and contacts |
 | `/results2/` | `_pages/results2.html` | An unlisted results page; see `bin/README-results2.md` |
 

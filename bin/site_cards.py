@@ -31,18 +31,11 @@ def tiles(paths, cols, ratio, gap=10, fit='cover', pad=0, bg='#fff'):
 def one(path):
     return f'<div class="one"><img src="{uri(path)}"></div>'
 
-def workshop_art():   # the challenge chart of the workshop page, as drawn there
-    s = (ROOT / '_pages' / 'workshop.md').read_text()
-    svg = re.search(r'<svg class="chg-art".*?</svg>', s, re.S).group(0)
-    return '<div class="one art">' + svg.replace('class="chg-art"', 'class="chg-art" width="100%"') + '</div>'
-
 papers = sorted(p.relative_to(IMG) for p in (IMG / 'fcs1-papers').glob('*.jpg'))[:6]
 marks = ['berkeley', 'princeton', 'stanford', 'mit', 'washington', 'ucsd', 'nyu', 'uiuc', 'michigan', 'toronto', 'gatech', 'ntu']
 CARDS = {
     'frontiercs': ('FrontierCS', 'Open-ended algorithmic problems',
                    '179 problems where any valid answer is accepted and a better one scores higher.', one('blog-thumbs/feb-release.svg')),
-    'workshop': ('Workshop', 'How Far Are AI Agents from Becoming Computer Scientists?',
-                 'A proposed ICLR 2027 workshop and challenge.', workshop_art()),
     'research': ('Research', 'Papers from the FrontierCS team',
                  'The benchmarks, and the work built on them.', tiles(papers, 3, 0.78, pad=0, bg='#f1f3f4')),
     'team': ('Team', 'The people behind FrontierCS',
