@@ -116,8 +116,8 @@ permalink: /team/
     <p class="sec-intro">Send questions and leaderboard submissions to either of us.</p>
   </div></div>
   <ul class="team-grid contact-grid">
-    <li class="tm"><img class="tm-av" src="{{ 'assets/img/workshop/qiuyang-mang.jpg' | relative_url }}" alt="" width="144" height="144" loading="lazy"><span class="tm-tx"><a class="tm-n" href="https://joyemang33.github.io" target="_blank" rel="noopener noreferrer">Qiuyang Mang</a><span class="tm-a">UC Berkeley</span><a class="tm-mail" href="mailto:qmang@berkeley.edu">qmang@berkeley.edu</a></span></li>
-    <li class="tm"><img class="tm-av" src="{{ 'assets/img/workshop/wenhao-chai.jpg' | relative_url }}" alt="" width="144" height="144" loading="lazy"><span class="tm-tx"><a class="tm-n" href="https://wenhaochai.com/" target="_blank" rel="noopener noreferrer">Wenhao Chai</a><span class="tm-a">Princeton</span><a class="tm-mail" href="mailto:wenhao.chai@princeton.edu">wenhao.chai@princeton.edu</a></span></li>
+    <li class="tm"><img class="tm-av" src="{{ 'assets/img/team/qiuyang-mang.jpg' | relative_url }}" alt="" width="144" height="144" loading="lazy"><span class="tm-tx"><a class="tm-n" href="https://joyemang33.github.io" target="_blank" rel="noopener noreferrer">Qiuyang Mang</a><span class="tm-a">UC Berkeley</span><a class="tm-mail" href="mailto:qmang@berkeley.edu">qmang@berkeley.edu</a></span></li>
+    <li class="tm"><img class="tm-av" src="{{ 'assets/img/team/wenhao-chai.jpg' | relative_url }}" alt="" width="144" height="144" loading="lazy"><span class="tm-tx"><a class="tm-n" href="https://wenhaochai.com/" target="_blank" rel="noopener noreferrer">Wenhao Chai</a><span class="tm-a">Princeton</span><a class="tm-mail" href="mailto:wenhao.chai@princeton.edu">wenhao.chai@princeton.edu</a></span></li>
   </ul>
 </div>
 </section>
