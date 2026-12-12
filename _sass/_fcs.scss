@@ -876,154 +876,6 @@ nav .pagination {
 .fc-actions a:hover { color: var(--ink); }
 
 /* ============================================================
-   Workshop page (/workshop/)
-   ============================================================ */
-.ws-status {
-  font-family: var(--font-mono);
-  font-size: 13px;
-  letter-spacing: 0;
-  text-transform: none;
-  color: var(--ink-4);
-  margin: 22px 0 0;
-  max-width: 72ch;
-}
-.ws-facts {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 0 clamp(20px, 3vw, 36px);
-  margin: 36px 0 0;
-}
-.ws-fact { border-top: 1px solid var(--rule); padding: 14px 0 4px; }
-.ws-fact-label {
-  font-family: var(--font-mono);
-  font-size: 13px;
-  letter-spacing: 0;
-  text-transform: none;
-  color: var(--accent);
-  margin: 0 0 6px;
-}
-.ws-fact-value {
-  font-family: var(--font-serif);
-  font-size: 17px;
-  line-height: 1.4;
-  color: var(--ink);
-  margin: 0;
-}
-.ws-subhead {
-  font-family: var(--font-mono);
-  font-size: 13px;
-  letter-spacing: 0;
-  text-transform: none;
-  color: var(--ink-4);
-  margin: 44px 0 14px;
-}
-.ws-subhead:first-child, .sec-head + .ws-subhead { margin-top: 0; }
-.ws-columns {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 0 clamp(28px, 4vw, 56px);
-  align-items: start;
-  margin-top: 44px;
-}
-.ws-columns .ws-subhead { margin-top: 0; }
-.ws-list { list-style: none; padding: 0; margin: 0; counter-reset: ws; }
-.ws-list li {
-  position: relative;
-  border-top: 1px solid var(--rule-2);
-  padding: 12px 0 12px 40px;
-  font-family: var(--font-serif);
-  font-size: 16px;
-  line-height: 1.55;
-  color: var(--ink-2);
-}
-.ws-list li:last-child { border-bottom: 1px solid var(--rule-2); }
-.ws-list li::before {
-  counter-increment: ws;
-  content: counter(ws, decimal-leading-zero);
-  position: absolute;
-  left: 0;
-  top: 15px;
-  font-family: var(--font-mono);
-  font-size: 10.5px;
-  letter-spacing: 0.08em;
-  color: var(--accent);
-}
-.ws-topics {
-  columns: 2;
-  column-gap: clamp(28px, 4vw, 56px);
-  list-style: none;
-  padding: 0;
-  margin: 0;
-}
-.ws-topics li {
-  break-inside: avoid;
-  border-top: 1px solid var(--rule-2);
-  padding: 10px 0;
-  font-family: var(--font-serif);
-  font-size: 16px;
-  line-height: 1.5;
-  color: var(--ink-2);
-}
-.ws-tracks {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 0 clamp(20px, 3vw, 36px);
-}
-.ws-prose-gap { margin-top: 40px; }
-.ws-dates.log li { grid-template-columns: 150px 1fr; }
-.ws-schedule td { white-space: normal; }
-.ws-schedule td:first-child { white-space: nowrap; }
-.ws-schedule td:last-child { width: 100%; }
-.ws-schedule tbody tr:first-child td { color: var(--ink-2); }
-.ws-schedule tbody tr:first-child td:first-child { color: var(--ink-4); }
-.ws-people {
-  display: grid;
-  grid-template-columns: repeat(5, minmax(0, 1fr));
-  gap: 0 clamp(20px, 2.5vw, 32px);
-}
-.ws-person { border-top: 1px solid var(--rule); padding: 18px 0 24px; }
-.ws-person-name {
-  font-family: var(--font-serif);
-  font-size: 20px;
-  font-weight: 500;
-  letter-spacing: -0.01em;
-  line-height: 1.2;
-  margin: 0 0 6px;
-}
-.ws-person-name a { transition: color 0.15s; border-bottom: 1px solid transparent; }
-.ws-person-name a:hover { color: var(--accent); border-bottom-color: var(--accent); }
-.ws-person-affil {
-  font-family: var(--font-mono);
-  font-size: 13px;
-  letter-spacing: 0;
-  text-transform: none;
-  color: var(--ink-4);
-  margin: 0 0 10px;
-}
-.ws-person-bio {
-  font-family: var(--font-serif);
-  font-size: 15px;
-  line-height: 1.55;
-  color: var(--ink-2);
-  margin: 0;
-}
-@media (max-width: 1000px) {
-  .ws-people { grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); }
-}
-@media (max-width: 900px) {
-  .ws-facts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .ws-columns { grid-template-columns: 1fr; }
-  .ws-columns > div + div { margin-top: 36px; }
-  .ws-tracks { grid-template-columns: 1fr; }
-}
-@media (max-width: 640px) {
-  .ws-topics { columns: 1; }
-  .ws-dates.log li { grid-template-columns: 104px 1fr; }
-  .ws-dates.log .date { white-space: normal; line-height: 1.5; }
-}
-
-
-/* ============================================================
    Article — report layout (blogs/loopdit.html)
    ============================================================ */
 .ar-page {
@@ -1509,7 +1361,7 @@ footer.foot { margin-top: 120px; padding: 56px 0 28px; background: #202124; colo
 /* headings: one sans family, Epoch-like weights */
 .page-hero h1, .hero-name, .ar-head h1 { font-weight: 600; letter-spacing: -0.015em; }
 .sec-title, .ar-main h2, .post-title, .tile-title, .fc-leaderboard-card-header h3, .fc-task-meta h3 { font-weight: 600; letter-spacing: -0.01em; }
-.ar-main h3, .ws-person-name { font-weight: 600; }
+.ar-main h3 { font-weight: 600; }
 .prose, .ar-main, d-article { font-family: var(--font-sans); }
 
 /* code and the terminal plate keep a monospace face */
@@ -1633,62 +1485,6 @@ footer.foot { margin-top: 120px; padding: 56px 0 28px; background: #202124; colo
 @media (max-width: 900px) { .fcs1 .uses { grid-template-columns: 1fr; } }
 @media (max-width: 640px) { .fcs1 .res.lb th:nth-child(n+4), .fcs1 .res.lb td:nth-child(n+4) { display: none; } .fcs1 .res .rk { width: 34px; } .fcs1 .res td.sc { width: 44%; min-width: 0; } .fcs1 .sbar { width: calc(100% - 58px); margin-right: 8px; } }
 
-/* Workshop page: FrontierCS 2 layout (assets/css/fcs2.css) plus its own blocks */
-.ws2 .whero { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); gap: 24px 40px; align-items: start; }
-.ws2 .whero .lead { margin-top: 38px; max-width: none; font-style: italic; }
-@media (max-width: 900px) { .ws2 .whero .lead { margin-top: 0; } }
-@media (max-width: 900px) { .ws2 .whero { grid-template-columns: 1fr; } }
-.ws2 .intro h1 { max-width: none; font-size: clamp(32px, 3.5vw, 44px); }
-.ws2 .ws-st { display: flex; gap: 6px; margin: 0 0 9px; } .ws2 .ws-prop { margin: 18px 0 0; padding: 14px 0 0; border-top: 1px solid var(--line); font-size: 16.5px; line-height: 1.45; color: var(--ink-2); }
-.ws2 .tstats { margin-top: 36px; } .ws2 .tstats dd { font-size: clamp(22px, 2.3vw, 28px); white-space: nowrap; }
-.ws2 .lv { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px; margin-top: 48px; }
-.ws2 .lv article { border-top: 3px solid var(--h); padding-top: 18px; }
-.ws2 .lv-n { display: inline-flex; align-items: center; justify-content: center; width: 28px; height: 28px; border-radius: 50%; background: var(--l); color: var(--ink); font-size: 14px; font-weight: 600; }
-.ws2 .lv h2 { font-size: clamp(22px, 2.2vw, 28px); font-weight: 500; margin: 12px 0 12px; }
-.ws2 .lv-g { list-style: none; display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 14px; padding: 0; }
-.ws2 .lv-g li { font-size: 13px; font-weight: 600; padding: 4px 10px; border-radius: 4px; background: var(--soft); color: var(--muted); }
-.ws2 .lv-g li.on { background: var(--l); color: var(--ink); }
-.ws2 .lv p { margin: 0; font-size: 16.5px; line-height: 1.45; color: var(--ink-2); max-width: 26em; }
-/* topics: one row that drifts slowly sideways; it stops under the pointer, and wraps to a grid without motion */
-/* the topics carousel steps one card at a time and rests on whole cards: the frame is a whole number of cards wide, no
-   edge fade (owner, design audit 10B: the drifting row always cut a card in half at the edges); workshop.md steps it */
-.ws2 .tpw { overflow: hidden; padding: 14px 0; margin-inline: auto; }
-.ws2 .tpr { list-style: none; margin: 0; padding: 0; display: flex; gap: 8px; width: max-content; transition: transform .7s cubic-bezier(.4, 0, .2, 1); }
-.ws2 .tpr li { flex: none; width: 236px; }
-.ws2 .tpr p { margin: 6px auto 0; max-width: 200px; text-align: center; font-size: 14.5px; line-height: 1.4; color: var(--ink-2); }
-.ws2 .tpr svg { display: block; width: 100%; height: auto; overflow: visible; }
-.ws2 .tpr .ic { fill: none; stroke: var(--h); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
-.ws2 .tpr text { font-family: var(--sans); font-size: 15.5px; font-weight: 600; fill: var(--ink); letter-spacing: .01em; }
-@media (prefers-reduced-motion: reduce) { .ws2 .tpw { width: auto !important; } .ws2 .tpr { width: auto; flex-wrap: wrap; justify-content: center; transition: none; transform: none !important; } .ws2 .tpr li[aria-hidden] { display: none; } }
-.ws2 .ppl { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(232px, 1fr)); gap: 28px 24px; }
-.ws2 .ppl li { display: flex; flex-direction: column; gap: 3px; border-top: 1px solid var(--ink-2); padding-top: 12px; }
-.ws2 .ppl b { font-size: 18px; font-weight: 500; } .ws2 .ppl b a { text-decoration: underline; text-underline-offset: 3px; text-decoration-color: var(--line-2); } .ws2 .ppl b a:hover { color: var(--teal-d); }
-.ws2 .ppl span { font-size: 14.5px; color: var(--ink-2); } .ws2 .ppl i { font-style: normal; font-size: 13.5px; color: var(--muted); }
-.ws2 h2 .venue { margin-left: 10px; vertical-align: middle; }
-.ws2 .spk { list-style: none; margin: 8px 0 0; padding: 0; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 32px 24px; }
-.ws2 .spk li { display: flex; flex-direction: column; gap: 3px; }
-.ws2 .spk img { width: 148px; height: 148px; object-fit: cover; object-position: center 20%; border-radius: 50%; background: var(--soft); margin-bottom: 16px; }
-.ws2 .spk b { font-size: 19px; font-weight: 500; } .ws2 .spk span { font-size: 14.5px; color: var(--ink-2); }
-@media (max-width: 760px) { .ws2 .spk { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-.ws2 .orgs { list-style: none; margin: 8px 0 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 28px 24px; }
-.ws2 .orgs li { display: flex; align-items: center; gap: 16px; }
-.ws2 .orgs img, .ws2 .orgs em { flex: none; width: 72px; height: 72px; border-radius: 50%; object-fit: cover; object-position: center 20%; background: var(--soft); }
-.ws2 .orgs em { display: flex; align-items: center; justify-content: center; font-style: normal; font-size: 20px; font-weight: 500; color: var(--muted); }
-.ws2 .orgs div { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
-.ws2 .orgs b { font-size: 18px; font-weight: 500; } .ws2 .orgs b a { text-decoration: underline; text-underline-offset: 3px; text-decoration-color: var(--line-2); } .ws2 .orgs b a:hover { color: var(--teal-d); }
-.ws2 .orgs span { font-size: 14.5px; color: var(--ink-2); } .ws2 .orgs i { font-style: normal; font-size: 13.5px; color: var(--muted); }
-.ws2 .chg { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: 24px 56px; align-items: center; }
-.ws2 .chg-t { margin: 18px 0 0; font-size: clamp(28px, 3.2vw, 42px); font-weight: 600; line-height: 1.12; color: var(--ink); max-width: 14em; text-wrap: balance; }
-.ws2 .chg-d { margin: 16px 0 0; font-size: 18px; line-height: 1.45; color: var(--ink-2); max-width: 30em; }
-.ws2 .chg-art { display: block; width: 100%; height: auto; }
-.ws2 .chg-run { stroke-dasharray: 100; stroke-dashoffset: 100; animation: chgrun 7s ease-in-out infinite; }
-@keyframes chgrun { 0% { stroke-dashoffset: 100; } 70%, 100% { stroke-dashoffset: 0; } }
-@media (max-width: 900px) { .ws2 .chg { grid-template-columns: 1fr; } .ws2 .chg-art { max-width: 420px; } }
-@media (prefers-reduced-motion: reduce) { .ws2 .chg-run { animation: none; stroke-dashoffset: 0; } }
-.ws2 .tbd { font-size: 17px; line-height: 1.5; max-width: 44em; }
-.ws2 .sb-n { margin-top: 24px; } .ws2 .sb-n a { text-decoration: underline; text-underline-offset: 3px; text-decoration-color: var(--line-2); }
-@media (max-width: 900px) { .ws2 .lv { grid-template-columns: 1fr; } .ws2 .lv { gap: 32px; } }
-
 /* a page hero with its title and lede on one line (Blog) */
 .page-hero.one-line .page { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 28px; }
 .page-hero.one-line h1, .page-hero.one-line .lede { margin: 0; }
@@ -1728,8 +1524,8 @@ section.journal#hero { padding: clamp(56px, 6vw, 72px) 0 clamp(32px, 4vw, 48px);
 .sec-head { border-bottom: 0; padding-bottom: 0; margin-bottom: 22px; }
 .post-row .post-thumb.placeholder, .tile-thumb.placeholder { background: var(--paper-2); }
 
-/* navigation: Papers, Workshop & Challenge and Team sit in the site nav, and move into the menu at 800px and below,
-   where the six links no longer fit beside the menu button (they overflowed from 701 to 781px) */
+/* navigation: Research and Team sit in the site nav, and move into the menu at 800px and below,
+   where the site nav no longer fits beside the menu button */
 .nav-aux .narrow-only { display: none; }
 @media (max-width: 800px) {
   .nav-main .wide-only { display: none; }
