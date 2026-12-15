@@ -7,7 +7,6 @@ on:
       - 'assets/**/results2*'
       - 'bin/*results2*'
       - '.github/workflows/results2.yml'
-      - '.github/workflows/filter-files.yml'
   push:
     branches: [main]
     paths:
