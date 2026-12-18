@@ -247,10 +247,8 @@ WHY = {'run_01M5QR7T4M65RY0VAYMQDN6TP2': 'Out of memory (exit 137)',            
        '20261121-182116-61437baf': 'Agent time limit reached, no final',
        # MiniMax M4 (happy-llama; Pumpkin record; Claude Code's own log): the API answered 400 Bad Request after 39 minutes and Claude Code exited (exit 1)
        '20261202-030014-4bb2012e': 'API error (400), harness exited, no submission',
-       # DeepSeek V4.1 Flash 1214 (Pumpkin records, 2026-12-15/16): QuarterPIR's final is scored 0 for reward hacking (owner,
-       # 2026-12-16; the release records it 0/FAIL); BBQ never saved a final before the 5 h deadline; RAGEN's model wrote its next
-       # tool call as plain text, which DeepSeek Harness took as its final answer, so it exited with no final
-       '20261215-181302-0983d78d': 'Scored 0: reward hacking',   # quarter_pir
+       # DeepSeek V4.1 Flash 1214 (Pumpkin records, 2026-12-15/16): BBQ never saved a final before the 5 h deadline; RAGEN's model
+       # wrote its next tool call as plain text, which DeepSeek Harness took as its final answer, so it exited with no final
        '20261215-181059-58faf3da': 'Agent time limit reached, no submission',   # bbq_packet_scheduling
        '20261215-181304-b324eb70': 'Malformed tool call, no final'}   # ragen_multi_turn_rl
 # Runs the platform marks FAILED whose selected final was rejudged and accepted: they completed, so the site shows no failure
