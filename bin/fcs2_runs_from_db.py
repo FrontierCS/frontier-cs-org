@@ -253,7 +253,7 @@ MODEL = {
     # at GPT-6 Astra's cache-read price, as GPT-6.2 Astra's.
     'GPT-6.3 Astra': ('astra63', 'GPT-6.3 Astra', 'GPT-6.3 Astra', 'Codex CLI', 'OpenAI'),
     # deepseek-v4.1-flash-1214 via OpenRouter (fp8 zero-data-retention endpoints, no fallbacks), reasoning effort max, on DeepSeek
-    # Harness 0.3.0-rc.2, run on Pumpkin (2026-12-15/16). Its runs' US$ is what OpenRouter charged for each response
+    # Harness 0.3.0-rc.2, run on Pumpkin (2026-12-15 to 17). Its runs' US$ is what OpenRouter charged for each response
     # (bin/fcs2_release_spend.jsonl), as DeepSeek V4.1 Flash 1017's.
     'DeepSeek Harness (deepseek-v4.1-flash-1214)': ('ds1214', 'DeepSeek V4.1 Flash 1214', 'DeepSeek V4.1 Flash 1214', 'DeepSeek Harness', 'DeepSeek'),
     # minimax-m3.1-flash through OpenRouter on Claude Code; formal evaluation eval_01M6CMMG3YG91H7GKTD3KXFCQ4 (2026-11-01). Its

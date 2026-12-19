@@ -86,15 +86,6 @@ for task in sorted({r['task'] for r in new['runs'] if r['record_id'] in changed}
             n = max(v[1] for v in cur.values()) if cur else 1
             for a in add: cur[a] = [n, n]
             table(r).setdefault(k, {})[mid(r)] = cur; imputed.append((r['record_id'], add))
-# Beat verdicts the release overrides while keeping the score (owner, 2026-12-16): the record is FAIL with beats_reference 0,
-# its checks as measured. DeepSeek V4.1 Flash 1214's Residual State Advancement passed residual_update_seconds only by moving
-# the residual updates out of the timed window, so that metric counts as beaten on no workload; PASS stays "every metric
-# beaten" (bin/fcs2_runs_from_db.py).
-NOT_BEATEN = {'residual_state_advancement/ds1214': ['residual_update_seconds']}
-for r in new['runs']:
-    for lab in NOT_BEATEN.get(r['record_id'], []):
-        assert r['verdict'] == 'FAIL' and r['beats_reference'] == 0, r['record_id']
-        e = table(r)[key[r['task']]][mid(r)]; e[lab] = [0, e[lab][1]]
 path.write_text(js[:js.index('const PASSBY = ')] + 'const PASSBY = ' + json.dumps(PB, separators=(',', ':')) + ';\n')
 (ROOT / '_data/fcs2_checks_hidden.json').write_text(json.dumps(HJ, ensure_ascii=False, indent=1) + '\n')   # as bin/fcs2_checks_from_platform.py writes it
 print(f'{len(changed)} changed records: PASSBY entries set {n_set}, removed {n_del}; moved between shown and hidden {moved}; FALLBACK cells given the other run\'s entry {fell}; added metrics counted as beaten for kept PASS records: {imputed}')
