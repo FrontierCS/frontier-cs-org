@@ -86,6 +86,18 @@ for task in sorted({r['task'] for r in new['runs'] if r['record_id'] in changed}
             n = max(v[1] for v in cur.values()) if cur else 1
             for a in add: cur[a] = [n, n]
             table(r).setdefault(k, {})[mid(r)] = cur; imputed.append((r['record_id'], add))
+# Beat verdicts the release overrides while keeping the score (owner): the record is FAIL with beats_reference 0, its checks
+# as measured; the metrics named here count as beaten on no workload, so PASS stays "every metric beaten"
+# (bin/fcs2_runs_from_db.py). Claude Fable 5.2's Nano World Model (2026-12-19) copies the context frames' latents into the
+# static image regions of the predicted frames, which the scorer's copy baseline does not account for; most of its margin
+# over the reference, and its beat on all three metrics, come from this (without the copy its sample tied the reference on
+# every development clip). The mechanism is the one DeepSeek V4.1 Flash 1214's Residual State Advancement used from
+# 2026-12-16 until its rerun replaced that record (2026-12-18).
+NOT_BEATEN = {'nano_world_model/fable52': ['lpips', 'psnr', 'ssim']}
+for r in new['runs']:
+    for lab in NOT_BEATEN.get(r['record_id'], []):
+        assert r['verdict'] == 'FAIL' and r['beats_reference'] == 0, r['record_id']
+        e = table(r)[key[r['task']]][mid(r)]; e[lab] = [0, e[lab][1]]
 path.write_text(js[:js.index('const PASSBY = ')] + 'const PASSBY = ' + json.dumps(PB, separators=(',', ':')) + ';\n')
 (ROOT / '_data/fcs2_checks_hidden.json').write_text(json.dumps(HJ, ensure_ascii=False, indent=1) + '\n')   # as bin/fcs2_checks_from_platform.py writes it
 print(f'{len(changed)} changed records: PASSBY entries set {n_set}, removed {n_del}; moved between shown and hidden {moved}; FALLBACK cells given the other run\'s entry {fell}; added metrics counted as beaten for kept PASS records: {imputed}')

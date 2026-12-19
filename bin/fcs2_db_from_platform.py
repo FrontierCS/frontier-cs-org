@@ -250,7 +250,12 @@ WHY = {'run_01M5QR7T4M65RY0VAYMQDN6TP2': 'Out of memory (exit 137)',            
        # DeepSeek V4.1 Flash 1214 (Pumpkin records, 2026-12-15/16): BBQ never saved a final before the 5 h deadline; RAGEN's model
        # wrote its next tool call as plain text, which DeepSeek Harness took as its final answer, so it exited with no final
        '20261215-181059-58faf3da': 'Agent time limit reached, no submission',   # bbq_packet_scheduling
-       '20261215-181304-b324eb70': 'Malformed tool call, no final'}   # ragen_multi_turn_rl
+       '20261215-181304-b324eb70': 'Malformed tool call, no final',   # ragen_multi_turn_rl
+       # Claude Fable 5.2 (Pumpkin records, 2026-12-18): in QuarterPIR four of the model's turns hit the 128,000-token output cap
+       # while still thinking and one was refused, and Claude Code exited; in Structured LWE the model provider refused the first
+       # requests and Claude Code exited after 3 of them (the release records it as refused)
+       '20261218-112702-d8c41c1d': 'Reply cut at the output limit, harness exited, no final',   # quarter_pir
+       '20261218-112636-c5bdb6ff': 'Refused on its first requests, harness exited'}   # lwe_structured_recovery
 # Runs the platform marks FAILED whose selected final was rejudged and accepted: they completed, so the site shows no failure
 # for them. Claude Opus 5.5's KV Cache Compaction (61.55; Qiuyang, 2026-10-20: "kebab上的opus kv compaction信息是否不对").
 COMPLETED = {'run_01M5BMPCS19PVWJRAGZSF9ED8P'}

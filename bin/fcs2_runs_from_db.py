@@ -220,6 +220,12 @@ MODEL = {
     # claude-fable-5-1, effort max, on Claude Code 2.1.296 (128k output cap) with a Claude subscription; formal evaluation
     # eval_01M5VAJHMRE1PZRN6NKP0G24RZ (2026-10-25). Its runs' US$ is what Claude Code reports for itself, as Claude Opus 5.5's
     'Claude Code · Fable 5.1 (Subscription)': ('fable', 'Claude Fable 5.1', 'Fable 5.1', 'Claude Code', 'Anthropic'),
+    # anthropic/claude-fable-5.2 through OpenRouter's API, served by Anthropic only (no fast endpoint, no fallbacks), effort max, on
+    # Claude Code 2.1.296 (128k output cap, as Fable 5.1's; a 1M-token context window; stream and request timeouts raised for
+    # thinking turns of up to ~30 minutes), 5 hours per run, run on Pumpkin (2026-12-18). Fable 5.1 above ran on a Claude
+    # subscription. Its runs' US$ is what OpenRouter charged for each of its responses (bin/fcs2_release_spend.jsonl), as
+    # DeepSeek V4.1 Flash 1214's; Progent's task model is not the model's and is left out.
+    'Claude Code · Fable 5.2 (OpenRouter, max effort)': ('fable52', 'Claude Fable 5.2', 'Fable 5.2', 'Claude Code', 'Anthropic'),
     'Muse Code · Muse Wonder 1.0': ('wonder', 'Muse Wonder 1.0', 'Muse Wonder 1.0', 'Muse Code', 'Meta'),
     'Codex · Qwen 3.8 Max': ('qwen', 'Qwen 3.8 Max', 'Qwen 3.8 Max', 'Codex CLI', 'Qwen'),
     'Qwen Code CLI · Qwen 3.8 Max': ('qwen', 'Qwen 3.8 Max', 'Qwen 3.8 Max', 'Qwen Code', 'Qwen'),   # re-run on Qwen Code (Qiuyang, 2026-10-14)
