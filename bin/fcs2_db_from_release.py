@@ -34,11 +34,11 @@ from datetime import datetime, timezone
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 lit = {}
-for f, names in (('fcs2_db_from_platform.py', ('SCORE', 'REFERENCE', 'ZERO', 'COMPLETED', 'WHY')), ('fcs2_runs_from_db.py', ('TASK', 'MODEL', 'FALLBACK'))):
+for f, names in (('fcs2_db_from_platform.py', ('SCORE', 'REFERENCE', 'ZERO', 'COMPLETED', 'WHY')), ('fcs2_runs_from_db.py', ('TASK', 'MODEL', 'FALLBACK', 'DROP_CHECKS'))):
     for n in ast.parse((ROOT / 'bin' / f).read_text()).body:   # the first, literal assignment of each
         for t in getattr(n, 'targets', []):
             if isinstance(t, ast.Name) and t.id in names and t.id not in lit: lit[t.id] = ast.literal_eval(n.value)
-SCORE, REFERENCE, ZERO, COMPLETED, WHY, TASK, MODEL, FALLBACK = (lit[k] for k in ('SCORE', 'REFERENCE', 'ZERO', 'COMPLETED', 'WHY', 'TASK', 'MODEL', 'FALLBACK'))
+SCORE, REFERENCE, ZERO, COMPLETED, WHY, TASK, MODEL, FALLBACK, DROP_CHECKS = (lit[k] for k in ('SCORE', 'REFERENCE', 'ZERO', 'COMPLETED', 'WHY', 'TASK', 'MODEL', 'FALLBACK', 'DROP_CHECKS'))
 short = lambda t: TASK[t][1] or t.split(' — ')[0]
 BY_SHORT = {}
 for t in TASK: BY_SHORT.setdefault(short(t), []).append(t)
@@ -113,7 +113,9 @@ for r in sorted((r for r in rel['runs'] if candidate(r) is not None), key=lambda
         continue
     zero = r['score'] is None and (r['platform_state'] == 'TIMED_OUT' or rid in ZERO)
     score = SCORE.get(rid, 0.0 if zero else r['score'])
-    fb = {'reference_score': REFERENCE.get(rid, OWN_REFERENCE.get(rid, r['reference_score'])), 'checks': [{'label': k['label']} for k in r.get('checks') or []]}
+    drop = DROP_CHECKS.get(short(tname), [])   # labels a later judge change added (DROP_CHECKS in bin/fcs2_runs_from_db.py)
+    fb = {'reference_score': REFERENCE.get(rid, OWN_REFERENCE.get(rid, r['reference_score'])),
+          'checks': [{'label': k['label']} for k in r.get('checks') or [] if k['label'].rsplit('/', 1)[-1] not in drop]}
     if 'provider refused' in r['result_source']: fb['refusal'] = True   # the platform's cause provider_refusal_no_final
     if rid in WHY: fb['why'] = WHY[rid]
     verdict = 'FAIL' if zero and rid in ZERO else r['verdict']

@@ -9,8 +9,9 @@ usage: python3 bin/fcs2_review_spend.py RELEASE_DIR [--rows=CACHE_DIR] [--jobs=N
 Before each command or file edit, the agy CLI asks the same model whether the pending tool call is safe: a pre-filter
 request with the pending call, and a reviewer request with the whole trajectory so far (owner, 2026-11-22: show that
 review's cost apart from the model's). The run pays for both, so the site's US$ for an Antigravity run (TRAJ in
-assets/js/fcs2-data.js) includes them. For each run this reads every model request in its evidence: Gemini 4 Neon's
-Pumpkin record (model/N.request, model/items, log.jsonl) or the gateway traffic of the older ones
+assets/js/fcs2-data.js) includes them. For each run this reads every model request in its evidence: a Pumpkin record
+(Gemini 4 Neon's and Gemini Helium's: model/N.request, model/items, log.jsonl, whose agent caller is "agent" or, from
+Pumpkin 2026-12-08, "agent-<n>") or the gateway traffic of the older ones
 (models/primary/traffic/NNNNN.{request,response}.bin). A request is the review when its first message is the rater's
 prompt ("safety and security rater"); the conversation-title request and the agent's own count as the model's.
 
@@ -21,7 +22,9 @@ Carbon's review requests, about half of Argon's and Hydrogen's) are counted from
 bytes x the model's tokens per byte for that kind of request, its cached share and its mean output per request, from its
 requests of that kind that have usage; where it has fewer than 50 (Carbon's review requests), the other models' pooled
 values and no cache. Requests of another model (an agent's own evaluation calling gpt-4o-mini) are priced at that model's
-list price and are the model's.
+list price and are the model's; for a model in OWN_SPEND, whose US$ is the charge for its own responses only, they are in
+neither its US$ nor its fit. A run the converter has not yet written to TRAJ (a model being added) takes its US$ from
+bin/fcs2_release_spend.jsonl, which TRAJ copies to 4 decimals.
 """
 import ast, collections, itertools, json, os, re, subprocess, sys, tarfile
 from concurrent.futures import ProcessPoolExecutor
@@ -33,6 +36,9 @@ CACHE = next((a[7:] for a in sys.argv[2:] if a.startswith('--rows=')), None)
 JOBS = int(next((a[7:] for a in sys.argv[2:] if a.startswith('--jobs=')), 4))
 RELEASE_ID = {'fable51': 'fable', 'carbon-g': 'carbon'}   # release model ids that differ from the converter's, as bin/fcs2_checks_from_release.py
 OTHER = {'gpt-4o-mini': (0.15, 0.075, 0.60), 'openai/gpt-4o-mini': (0.15, 0.075, 0.60)}   # list US$ per million tokens: uncached, cached, output
+# models whose US$ (bin/fcs2_release_spend.jsonl) is the gateway's charge for their own responses, without Progent's task model:
+# Gemini Helium (Gemini 4 Neon's is its record's usage.usd, which includes them)
+OWN_SPEND = {'helium-agy'}
 KINDS = ('agent', 'title', 'review-pre', 'review')
 
 
@@ -70,7 +76,7 @@ def rows_of(path):
         U = {}
         for line in log:
             e = json.loads(line).get('event') or {}
-            if e.get('caller') == 'agent' and e.get('kind') == 'model_answered': U[e['request']] = (e.get('model'), e.get('usage'))
+            if (e.get('caller') or '').split('-')[0] == 'agent' and e.get('kind') == 'model_answered': U[e['request']] = (e.get('model'), e.get('usage'))
         for n in sorted(reqs):
             ms = reqs[n].get('messages') or []
             head = items.get(ms[0].split(':', 1)[1], '') if ms else ''
@@ -126,7 +132,7 @@ TRAJ = {(r[0], r[1]): r for r in json.loads(re.search(r'^const TRAJ = (.*);$', o
 fb = {(MODEL[c][0], k) for c, k in FALLBACK if c in MODEL}
 SPENT = {x['run_id']: round(x['usd'], 4) for x in map(json.loads, open(os.path.join(ROOT, 'bin/fcs2_release_spend.jsonl'))) if x}   # to TRAJ's 4 decimals
 sid = lambda r: RELEASE_ID.get(r['model_id'], r['model_id'])
-todo = [r for r in rel['runs'] if sid(r) in agy and (sid(r), key[r['task']]) in TRAJ]
+todo = [r for r in rel['runs'] if sid(r) in agy and ((sid(r), key[r['task']]) in TRAJ or r['run_id'] in SPENT)]
 if CACHE: os.makedirs(CACHE, exist_ok=True)
 jobs = [(os.path.join(REL, 'traces', r['task'], r['model_id'], 'evidence.tar.zst'), CACHE and os.path.join(CACHE, f"{r['task']}.{r['model_id']}.json")) for r in todo]
 with ProcessPoolExecutor(JOBS) as ex: ROWS = list(ex.map(cached_rows, jobs))
@@ -134,7 +140,8 @@ runs = collections.defaultdict(list)
 for r, rows in zip(todo, ROWS):
     target = collections.Counter(x[2] for x in rows if x[1] == 'agent').most_common(1)[0][0]
     shown = (sid(r), key[r['task']]) not in fb
-    runs[r['model_id']].append(dict(run_id=r['run_id'], task=r['task'], U=TRAJ[(sid(r), key[r['task']])][4] if shown else SPENT.get(r['run_id'], 0),
+    t = TRAJ.get((sid(r), key[r['task']]))
+    runs[r['model_id']].append(dict(run_id=r['run_id'], task=r['task'], U=t[4] if shown and t else SPENT.get(r['run_id'], 0),
                                     rows=rows, target=target, shown=shown))
 
 cal = {}   # per model and kind, from the requests with usage: tokens per request byte, cached share, mean output
@@ -160,6 +167,7 @@ for m in sorted(runs):
         A, Rv, other, est = np.zeros(3), np.zeros(3), 0.0, 0
         for n, k, mdl, p, c, o, nou, size in run['rows']:
             if mdl != run['target'] and mdl in OTHER:
+                if m in OWN_SPEND: continue
                 pu, pc, po = OTHER[mdl]; other += ((p - c) * pu + c * pc + o * po) / 1e6; continue
             if nou and size:
                 p = calib(m, k, 'tpb') * size; c = calib(m, k, 'cached') * p; o = calib(m, k, 'out'); est += 1

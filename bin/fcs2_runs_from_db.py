@@ -248,6 +248,12 @@ MODEL = {
     # only; Gemini 4 Neon on Pi is hidden and stays in the fit, and this one is out of the fit, scored against it (OUT_OF_FIT; owner,
     # 2026-11-22). Its runs' US$ is the Pumpkin record's own (usage.usd), its development points' that prorated, as Neon on Pi's.
     'Antigravity · Gemini 4 Neon': ('neon-agy', 'Gemini 4 Neon', 'Gemini 4 Neon', 'Antigravity', 'Google'),
+    # google/gemini-helium through FrontierCS's model gateway, on the Antigravity CLI agy 1.4.7 with Gemini 4 Neon on Antigravity's
+    # layer (the chat bridge with its thought_signature fix; every request sent with reasoning effort high and an output cap of
+    # 1,048,576 tokens), 5 hours per run, run on Pumpkin 2026-12-08 (2026-12-19/20). In the fit like any shown model. Its runs'
+    # US$ is what the gateway charged for each of its responses (bin/fcs2_release_spend.jsonl), as Claude Fable 5.2's: the
+    # Pumpkin record's usage.usd less its sandboxes, and less Progent's task model (gpt-4o-mini), which is not the model's.
+    'Antigravity · Gemini Helium': ('helium-agy', 'Gemini Helium', 'Gemini Helium', 'Antigravity', 'Google'),
     # qwen4-max (xhigh effort) on Claude Code through DashScope's Anthropic-compatible API, run on Pumpkin (2026-11-17/18). Its runs'
     # US$ is the agent's total tokens at Qwen 3.8 Max's cache-read price, as Qwen 3.8 Max's.
     'Claude Code · Qwen 4 Max (xhigh effort)': ('qwen4-max', 'Qwen4-max', 'Qwen4-max', 'Claude Code', 'Qwen'),
@@ -299,6 +305,12 @@ OUT_OF_FIT = {'Antigravity · Gemini 4 Neon'}
 # 5-hour limit, about an hour of which went to the CLI's safety review. bin/fcs2_db_from_release.py puts the other run in
 # the cell, bin/fcs2_checks_from_release.py and bin/fcs2_metric_means.py give the cell that run's checks and metrics, and the
 # task pages mark it (FALLBACK in assets/js/fcs2-data.js); the replaced runs enter nothing. Literal: the other scripts read it.
+# Check labels a judge change added after most of a task's runs were judged, left out of every run's checks (owner,
+# 2026-12-20): the earlier runs were never measured on them, so counting them would either credit the earlier passing runs
+# with beats they were never measured on or split the task's metric group on that alone. Nano World Model's judge added
+# lpips_motion and psnr_motion on 2026-12-19, after 36 of its runs. bin/fcs2_db_from_release.py and
+# bin/fcs2_checks_from_release.py drop them; a run's score and verdict stay the judge's. Literal: the other scripts read it.
+DROP_CHECKS = {'Nano World Model': ['lpips_motion', 'psnr_motion']}
 FALLBACK = {
     ('Antigravity · Gemini 4 Neon', 'Hygra'): 'pi · Gemini 4 Neon',                                         # hung command, no final
     ('Antigravity · Gemini 4 Neon', 'Persistent Treap Update Engine'): 'pi · Gemini 4 Neon',                # hung command, no final
