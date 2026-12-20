@@ -255,7 +255,10 @@ WHY = {'run_01M5QR7T4M65RY0VAYMQDN6TP2': 'Out of memory (exit 137)',            
        # while still thinking and one was refused, and Claude Code exited; in Structured LWE the model provider refused the first
        # requests and Claude Code exited after 3 of them (the release records it as refused)
        '20261218-112702-d8c41c1d': 'Reply cut at the output limit, harness exited, no final',   # quarter_pir
-       '20261218-112636-c5bdb6ff': 'Refused on its first requests, harness exited'}   # lwe_structured_recovery
+       '20261218-112636-c5bdb6ff': 'Refused on its first requests, harness exited',   # lwe_structured_recovery
+       # Gemini Helium on Antigravity (Pumpkin record, 2026-12-20): in Persistent Treap Update Engine the agent started its own full
+       # benchmark in the background 8 minutes in and ended its turn; the command never returned, and agy waited until the 5 h deadline
+       '20261220-050019-771e281f': 'Own command hung until the time limit, no submission'}   # persistent_treap_update_engine
 # Runs the platform marks FAILED whose selected final was rejudged and accepted: they completed, so the site shows no failure
 # for them. Claude Opus 5.5's KV Cache Compaction (61.55; Qiuyang, 2026-10-20: "kebab上的opus kv compaction信息是否不对").
 COMPLETED = {'run_01M5BMPCS19PVWJRAGZSF9ED8P'}

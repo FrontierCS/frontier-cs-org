@@ -7,9 +7,10 @@ usage: python3 bin/fcs2_checks_from_release.py formal-results.json BASE.json
        BASE.json: the same file at the release revision the site's PASSBY was built from.
 
 A record changed when its run, score, verdict, reference score or checks differ from BASE. Its PASSBY entry becomes the
-release's checks, {metric: [passed, total]}; a changed record without checks (no final) loses its entry, so it beats no
-metric. Every other entry is kept: for the 2026-10-31 release (10a1e897) the release's checks equal PASSBY on 910 of 912
-records, and the other two have no entry where the release lists every workload unbeaten.
+release's checks, {metric: [passed, total]}, less the labels DROP_CHECKS (bin/fcs2_runs_from_db.py) leaves out; a changed
+record without checks (no final) loses its entry, so it beats no metric. Every other entry is kept: for the 2026-10-31
+release (10a1e897) the release's checks equal PASSBY on 910 of 912 records, and the other two have no entry where the
+release lists every workload unbeaten.
 Where a task's changed records check metrics that a kept record passing the task was never measured on (a task version
 that added metrics: Robust Image Tokenizer's LPIPS metrics), the kept record gets each added metric as beaten on all its
 workloads, as its published PASS says it beat every metric; bin/fcs2_runs_from_db.py stops unless PASS is every metric
@@ -25,8 +26,8 @@ new, base = json.load(open(sys.argv[1])), {r['record_id']: r for r in json.load(
 lit = {}
 for n in ast.parse((ROOT / 'bin' / 'fcs2_runs_from_db.py').read_text()).body:   # the first, literal assignment of each
     for t in getattr(n, 'targets', []):
-        if isinstance(t, ast.Name) and t.id in ('TASK', 'MODEL', 'HIDDEN', 'FALLBACK') and t.id not in lit: lit[t.id] = ast.literal_eval(n.value)
-TASK, MODEL, HIDDEN, FALLBACK = lit['TASK'], lit['MODEL'], lit['HIDDEN'], lit['FALLBACK']
+        if isinstance(t, ast.Name) and t.id in ('TASK', 'MODEL', 'HIDDEN', 'FALLBACK', 'DROP_CHECKS') and t.id not in lit: lit[t.id] = ast.literal_eval(n.value)
+TASK, MODEL, HIDDEN, FALLBACK, DROP_CHECKS = lit['TASK'], lit['MODEL'], lit['HIDDEN'], lit['FALLBACK'], lit['DROP_CHECKS']
 short = lambda t: TASK[t][1] or t.split(' — ')[0]
 BY_SHORT = collections.defaultdict(list)
 for t in TASK: BY_SHORT[short(t)].append(t)
@@ -53,8 +54,9 @@ n_set = n_del = 0
 for r in new['runs']:
     if r['record_id'] not in changed: continue
     k, tgt = key[r['task']], table(r)
-    if r.get('checks'):
-        tgt.setdefault(k, {})[mid(r)] = {c['label']: [c['passed'], c['total']] for c in r['checks']}; n_set += 1
+    checks = [c for c in r.get('checks') or [] if c['label'].rsplit('/', 1)[-1] not in DROP_CHECKS.get(k, [])]   # labels a later judge change added
+    if checks:
+        tgt.setdefault(k, {})[mid(r)] = {c['label']: [c['passed'], c['total']] for c in checks}; n_set += 1
     elif mid(r) in tgt.get(k, {}):
         del tgt[k][mid(r)]; n_del += 1
 moved = 0   # entries of models now kept off the site (HIDDEN) go to the hidden file, and back when a model is shown again
